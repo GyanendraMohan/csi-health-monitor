@@ -16,7 +16,7 @@ import { ToastProvider, useToast } from './components/common/Toast';
 
 // Wrapper component to use the Toast hook
 const DashboardContent = () => {
-  const { currentData, history, triggerFall, isFallDetected } = useCSISimulation();
+  const { currentData, history, triggerFall, dismissFall, isFallDetected } = useCSISimulation();
   const [activeTab, setActiveTab] = useState('live');
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const { addToast } = useToast();
@@ -38,7 +38,7 @@ const DashboardContent = () => {
 
   return (
     <div className="min-h-screen font-sans text-gray-900 pb-12 selection:bg-blue-100 selection:text-blue-900 transition-colors duration-300">
-      <FallAlert isDetected={isFallDetected} onDismiss={() => { }} />
+      <FallAlert isDetected={isFallDetected} onDismiss={dismissFall} />
       <SettingsModal isOpen={isSettingsOpen} onClose={() => setIsSettingsOpen(false)} />
 
       {/* Header */}

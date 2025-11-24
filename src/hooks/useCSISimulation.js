@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { 
   generateRandomArray, 
   generateRandomInt, 
@@ -13,11 +13,19 @@ const useCSISimulation = (intervalMs = 1500) => {
   const [currentData, setCurrentData] = useState(null);
   const [history, setHistory] = useState([]);
   const [isFallDetected, setIsFallDetected] = useState(false);
+  const fallTimeoutRef = useRef(null);
 
   // Manual trigger for fall detection demo
   const triggerFall = useCallback(() => {
     setIsFallDetected(true);
-    setTimeout(() => setIsFallDetected(false), 5000); // Reset after 5s
+    // Clear existing timeout if any to reset the timer
+    if (fallTimeoutRef.current) clearTimeout(fallTimeoutRef.current);
+    fallTimeoutRef.current = setTimeout(() => setIsFallDetected(false), 5000); // Reset after 5s
+  }, []);
+
+  const dismissFall = useCallback(() => {
+    setIsFallDetected(false);
+    if (fallTimeoutRef.current) clearTimeout(fallTimeoutRef.current);
   }, []);
 
   useEffect(() => {
@@ -48,8 +56,10 @@ const useCSISimulation = (intervalMs = 1500) => {
           stage: isSleeping ? generateSleepStage() : null,
           posture: isSleeping ? POSTURES[generateRandomInt(0, 3)] : null,
           hrv: generateRandomInt(20, 100), // Heart Rate Variability
+          efficiency: isSleeping ? generateRandomInt(70, 98) : null,
         },
         anomalyScore: fallEvent ? 0.95 : generateAnomalyScore(),
+        wellnessScore: generateRandomInt(75, 95),
         isFall: fallEvent
       };
 
@@ -64,7 +74,7 @@ const useCSISimulation = (intervalMs = 1500) => {
     return () => clearInterval(interval);
   }, [intervalMs, isFallDetected]);
 
-  return { currentData, history, triggerFall, isFallDetected };
+  return { currentData, history, triggerFall, dismissFall, isFallDetected };
 };
 
 export default useCSISimulation;

@@ -13,7 +13,7 @@ const FallAlert = ({ isDetected, onDismiss }) => {
     if (!isDetected) return null;
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-red-900/90 backdrop-blur-sm animate-pulse-soft">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-red-900/90 backdrop-blur-sm animate-pulse-soft">
             <div className="bg-white rounded-2xl p-8 max-w-md w-full shadow-2xl border-4 border-red-500 text-center transform scale-100 animate-bounce-in">
                 <div className="flex justify-center mb-6">
                     <div className="bg-red-100 p-6 rounded-full animate-ping-slow">

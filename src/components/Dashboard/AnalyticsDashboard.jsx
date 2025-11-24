@@ -1,6 +1,7 @@
 import React from 'react';
-import { AlertOctagon, CheckCircle, Brain } from 'lucide-react';
+import { AlertOctagon, CheckCircle, Brain, Activity, Moon, Zap } from 'lucide-react';
 import { ScatterChart, Scatter, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from 'recharts';
+import { ActivityDistributionChart, SleepQualityChart, WellnessRadarChart } from './AnalyticsCharts';
 
 const AnalyticsDashboard = ({ currentData, history }) => {
     if (!currentData) return null;
@@ -15,6 +16,35 @@ const AnalyticsDashboard = ({ currentData, history }) => {
         z: d.anomalyScore * 100,
         isAnomaly: d.anomalyScore > 0.8
     }));
+
+    // Prepare data for Activity Distribution
+    const activityCounts = history.reduce((acc, curr) => {
+        const activity = curr.activity || 'Unknown';
+        acc[activity] = (acc[activity] || 0) + 1;
+        return acc;
+    }, {});
+
+    const activityData = Object.keys(activityCounts).map(key => ({
+        name: key,
+        value: activityCounts[key]
+    }));
+
+    // Prepare data for Sleep Quality (Simulated for demo)
+    const sleepData = [
+        { name: 'Deep', hours: 2.5 },
+        { name: 'Light', hours: 4.2 },
+        { name: 'REM', hours: 1.8 },
+        { name: 'Awake', hours: 0.5 },
+    ];
+
+    // Prepare data for Wellness Radar
+    const wellnessData = [
+        { subject: 'Heart', A: currentData.heartRate > 60 && currentData.heartRate < 100 ? 95 : 70, fullMark: 100 },
+        { subject: 'Breath', A: currentData.breathingRate > 12 && currentData.breathingRate < 20 ? 90 : 65, fullMark: 100 },
+        { subject: 'Sleep', A: currentData.sleep?.efficiency || 85, fullMark: 100 },
+        { subject: 'Activity', A: currentData.motion ? 80 : 60, fullMark: 100 },
+        { subject: 'Stress', A: 100 - (currentData.anomalyScore * 100), fullMark: 100 },
+    ];
 
     return (
         <div className="space-y-6">
@@ -72,6 +102,33 @@ const AnalyticsDashboard = ({ currentData, history }) => {
                             <p className="text-xl font-bold text-gray-900">12ms</p>
                         </div>
                     </div>
+                </div>
+            </div>
+
+            {/* New Analytics Section */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div className="glass-card p-6 rounded-xl">
+                    <div className="flex items-center mb-4">
+                        <Activity className="text-blue-600 mr-2" size={20} />
+                        <h3 className="text-lg font-semibold text-gray-900">Activity Distribution</h3>
+                    </div>
+                    <ActivityDistributionChart data={activityData} />
+                </div>
+
+                <div className="glass-card p-6 rounded-xl">
+                    <div className="flex items-center mb-4">
+                        <Moon className="text-indigo-600 mr-2" size={20} />
+                        <h3 className="text-lg font-semibold text-gray-900">Sleep Quality</h3>
+                    </div>
+                    <SleepQualityChart data={sleepData} />
+                </div>
+
+                <div className="glass-card p-6 rounded-xl">
+                    <div className="flex items-center mb-4">
+                        <Zap className="text-yellow-500 mr-2" size={20} />
+                        <h3 className="text-lg font-semibold text-gray-900">Wellness Score</h3>
+                    </div>
+                    <WellnessRadarChart data={wellnessData} />
                 </div>
             </div>
 
